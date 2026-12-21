@@ -257,7 +257,7 @@ bool PlayerbotMigrationMgr::run_all()
     {
         TC_LOG_ERROR("playerbot.v2",
             "[PlayerbotV2] Could not reach the shared schema `{}`. Create it and apply "
-            "sql/playerbot_shared/playerbot_shared_schema.sql, or correct "
+            "src/modules/PlayerbotV2/sql/playerbot_shared/playerbot_shared_schema.sql, or correct "
             "Playerbot.SharedDatabase.", SharedDb());
         return false;
     }
@@ -279,10 +279,12 @@ bool PlayerbotMigrationMgr::run_all()
     // The directory is resolved against the source tree (baked at build time
     // from CMAKE_SOURCE_DIR, overridable via the `SourceDirectory` config key).
     // worldserver runs from a deploy dir distinct from the source checkout, so
-    // a CWD-relative path can't find the .sql files.
+    // a CWD-relative path can't find the .sql files. The migrations ship with
+    // the module (TrinityForeverCore/ForeverBots), which sits at src/modules/PlayerbotV2
+    // in the core tree, so they are under the module, not the core's sql/.
     std::string const sourceDir = BuiltInConfig::GetSourceDirectory();
     std::filesystem::path const migDir =
-        std::filesystem::path(sourceDir) / "sql" / "playerbot_v2";
+        std::filesystem::path(sourceDir) / "src" / "modules" / "PlayerbotV2" / "sql" / "playerbot_v2";
 
     std::error_code ec;
     if (!std::filesystem::is_directory(migDir, ec))

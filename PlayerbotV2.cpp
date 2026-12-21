@@ -947,8 +947,8 @@ void Module::Init()
     constexpr uint32 kRequiredCharactersMigration = 83;   // 0083_companion_formation_spacing.sql: playerbot_v2_character.formation_spacing
     if (!migrations.applied_versions(MigrationTarget::Characters).contains(kRequiredCharactersMigration))
     {
-        TC_LOG_ERROR("server.loading", "[PlayerbotV2] Bot migration {} is not applied: sql/playerbot_v2/ under SourceDirectory is older "
-            "than this worldserver. Copy the new sql/playerbot_v2/ folder and restart; module disabled.", kRequiredCharactersMigration);
+        TC_LOG_ERROR("server.loading", "[PlayerbotV2] Bot migration {} is not applied: src/modules/PlayerbotV2/sql/playerbot_v2/ under "
+            "SourceDirectory is older than this worldserver. Copy the new folder and restart; module disabled.", kRequiredCharactersMigration);
         return;
     }
 

@@ -313,4 +313,31 @@ if(COPY_CONF)
   endif()
 endif()
 
+# The module's own tests (tests/), a test executable of their own beside core's `tests`. They lived in the core's tests/game
+# while the module was a branch of the core tree; as a repository of its own the module carries them. They include core
+# headers as "../../src/...", relative to core's tests/game, so that folder is on the include path, and tests/ for tc_catch2.h.
+# The core adds Catch2 (dep/) only with BUILD_TESTING on.
+if(BUILD_TESTING)
+  add_executable(playerbot-v2-tests)
+  CollectAndAddSourceFiles(playerbot-v2-tests ${CMAKE_CURRENT_SOURCE_DIR}/tests)
+  target_compile_definitions(playerbot-v2-tests
+    PRIVATE
+      TC_SOURCE_DIR="${CMAKE_SOURCE_DIR}"
+      TESTS_HAVE_PLAYERBOT_V2)
+  target_include_directories(playerbot-v2-tests
+    PRIVATE
+      ${CMAKE_SOURCE_DIR}/tests
+      ${CMAKE_SOURCE_DIR}/tests/game)
+  target_link_libraries(playerbot-v2-tests
+    PRIVATE
+      trinity-core-interface
+      game
+      playerbot-v2
+      Catch2::Catch2WithMain)
+  set_target_properties(playerbot-v2-tests
+    PROPERTIES
+      COMPILE_WARNING_AS_ERROR ${WITH_WARNINGS_AS_ERRORS}
+      FOLDER "tests")
+endif()
+
 message(STATUS "Playerbot V2 module enabled (multi-library: 13 sub-libs; hired bots: ${PLAYERBOT_V2_HIRE})")
