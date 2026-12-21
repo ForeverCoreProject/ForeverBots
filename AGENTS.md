@@ -1,8 +1,8 @@
 # AGENTS.md — ForeverBots
 
-WoW Forever Bots, the bot module of TrinityForeverCore (built on agatho's PlayerbotV2, whose name the folder, the code
+WoW Forever Bots, the bot module of ForeverCoreProject (built on agatho's PlayerbotV2, whose name the folder, the code
 and the `BUILD_PLAYERBOT_V2` flag keep), as its own repository: it is checked out at `src/modules/PlayerbotV2`
-in a `TrinityForeverCore/ForeverCore` tree and compiled into worldserver with `BUILD_PLAYERBOT_V2=1`. The cross-tree
+in a `ForeverCoreProject/ForeverCore` tree and compiled into worldserver with `BUILD_PLAYERBOT_V2=1`. The cross-tree
 agreements in `~/Developer/github.com/blairham/AGENTS.md` apply; this file adds what is specific to this repository.
 
 ## Layout rules
