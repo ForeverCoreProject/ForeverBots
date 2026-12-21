@@ -280,7 +280,7 @@ bool PlayerbotMigrationMgr::run_all()
     // from CMAKE_SOURCE_DIR, overridable via the `SourceDirectory` config key).
     // worldserver runs from a deploy dir distinct from the source checkout, so
     // a CWD-relative path can't find the .sql files. The migrations ship with
-    // the module (TrinityForeverCore/ForeverBots), which sits at src/modules/PlayerbotV2
+    // the module (ForeverCoreProject/ForeverBots), which sits at src/modules/PlayerbotV2
     // in the core tree, so they are under the module, not the core's sql/.
     std::string const sourceDir = BuiltInConfig::GetSourceDirectory();
     std::filesystem::path const migDir =
