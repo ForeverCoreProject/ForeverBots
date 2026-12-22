@@ -2,7 +2,7 @@
 
 WoW Forever Bots, built on agatho's PlayerbotV2: party companions you add with one click, raid, dungeon and battleground bots, bots
 roaming the world, and a stocked, trading auction house. A server module for
-[TrinityForeverCore/ForeverCore](https://github.com/TrinityForeverCore/ForeverCore), built into its `worldserver`.
+[ForeverCoreProject/ForeverCore](https://github.com/ForeverCoreProject/ForeverCore), built into its `worldserver`.
 
 ## How it fits together
 
@@ -11,8 +11,8 @@ keeps PlayerbotV2's name, which the code, build flags and migration paths use) a
 `BUILD_PLAYERBOT_V2=1`. Without it, or with `Playerbot.Enable = 0`, the server runs exactly like the core on its own.
 
 ```sh
-git clone https://github.com/TrinityForeverCore/ForeverCore.git
-git clone https://github.com/TrinityForeverCore/ForeverBots.git ForeverCore/src/modules/PlayerbotV2
+git clone https://github.com/ForeverCoreProject/ForeverCore.git
+git clone https://github.com/ForeverCoreProject/ForeverBots.git ForeverCore/src/modules/PlayerbotV2
 cmake -S ForeverCore -B build -DBUILD_PLAYERBOT_V2=1
 ```
 
@@ -27,8 +27,8 @@ cmake -S ForeverCore -B build -DBUILD_PLAYERBOT_V2=1
 | `tests/` | The module's tests: `playerbot-v2-tests`, built with `BUILD_TESTING=1` |
 | `tools/` | Developer tools (rotation and coverage audits, route generators) |
 
-The addons the bots use in game are their own repositories (`TrinityForeverCore/ForeverBotsAddon` and the rest),
-and the bot bridge that lets bots chat through a language model is `TrinityForeverCore/BotBridge`.
+The addons the bots use in game are their own repositories (`ForeverCoreProject/ForeverBotsAddon` and the rest),
+and the bot bridge that lets bots chat through a language model is `ForeverCoreProject/BotBridge`.
 
 See [INSTALL.md](INSTALL.md) for database setup, [BOT_COMMANDS.md](BOT_COMMANDS.md) for the commands and
 [docs/INSTALL-BOTS.md](docs/INSTALL-BOTS.md) for installing on the Forever repack.
