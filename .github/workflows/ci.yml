@@ -41,6 +41,17 @@ jobs:
     - name: Dependencies
       run: |
         sudo apt-get update && sudo apt-get install -yq ccache libboost-dev libboost-filesystem-dev libboost-locale-dev libboost-program-options-dev libboost-regex-dev libboost-thread-dev libssl-dev libreadline-dev zlib1g-dev libbz2-dev
+    # The server and the module's tests together need more memory than the runner's 16 GB at ninja's default
+    # parallelism (cores + 2): the runner was killed mid-link ("lost communication", exit 143). Swap absorbs the peaks
+    # and the build below runs one job per core.
+    - name: Swap
+      run: |
+        sudo swapoff -a
+        sudo fallocate -l 12G /mnt/ci-swap
+        sudo chmod 600 /mnt/ci-swap
+        sudo mkswap /mnt/ci-swap >/dev/null
+        sudo swapon /mnt/ci-swap
+        free -h
     - name: Restore ccache
       uses: actions/cache@v6
       with:
@@ -68,7 +79,7 @@ jobs:
         CCACHE_CPP2: 1
       run: |
         ccache -z
-        cmake --build ${{ steps.strings.outputs.build-output-dir }} --target worldserver playerbot-v2-tests
+        cmake --build ${{ steps.strings.outputs.build-output-dir }} --target worldserver playerbot-v2-tests --parallel "$(nproc)"
         ccache -s
         ccache --evict-older-than $(($EPOCHSECONDS - ${{ steps.strings.outputs.build-start }}))s
     - name: Module tests
