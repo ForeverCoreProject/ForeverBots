@@ -2512,8 +2512,10 @@ struct ConsumablesState
 struct WeaponUpkeep
 {
     ObjectGuid guid;               // empty when the slot holds no weapon
-    uint32     temp_enchant = 0;   // SpellItemEnchantment id in TEMP_ENCHANTMENT_SLOT, 0 = none
+    uint32     temp_enchant = 0;   // stone or oil: SpellItemEnchantment id in TEMP_ENCHANTMENT_SLOT, 0 = none
     Ms         temp_remaining{0};
+    uint32     imbue_enchant = 0;  // poison or shaman imbue: the id in IMBUE_ENCHANTMENT_SLOT, 0 = none
+    Ms         imbue_remaining{0};
 };
 struct TotemUpkeep
 {
@@ -2603,6 +2605,12 @@ struct BgState
     // future "first N seconds of match" rule. 0 outside BGs / during
     // prep. TC source: Battleground::GetInProgressDuration().
     uint32 in_progress_ms = 0;
+
+    // Arena only, once the gates are open: the nearest living enemy player anywhere in the match (not stealthed or
+    // invisible). Arena teams start out of sight of each other, so the 40 y enemy scan alone left a bot nobody hit
+    // standing at its start spot for the whole match. Empty guid = none known.
+    ObjectGuid arena_enemy;
+    float      arena_enemy_x = 0.f, arena_enemy_y = 0.f, arena_enemy_z = 0.f;
 
     // CTF flag carriers + their world positions (resolved at builder time).
     // Scalar fields hold the FIRST detected carrier per side (back-compat
@@ -2739,6 +2747,8 @@ struct BgState
         gate_doors = 0;
         mount_ok = false;
         in_progress_ms = 0;
+        arena_enemy = ObjectGuid::Empty;
+        arena_enemy_x = arena_enemy_y = arena_enemy_z = 0.f;
         friendly_flag_carrier = ObjectGuid::Empty;
         enemy_flag_carrier = ObjectGuid::Empty;
         friendly_carrier_hp_pct = 0;
