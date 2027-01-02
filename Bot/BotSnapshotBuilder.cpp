@@ -4020,6 +4020,8 @@ std::shared_ptr<BotSnapshot const> BotSnapshotBuilder::Build(Player* p, BotAI* b
             // The live count: the item's duration field only moves when the bot saves, so it read as the full 30 minutes until the
             // imbue or poison ran out and the "under a minute left" refresh never came.
             w.temp_remaining = Ms{ w.temp_enchant ? p->GetEnchantmentTimeLeft(item, TEMP_ENCHANTMENT_SLOT) : 0u };
+            w.imbue_enchant   = item->GetEnchantmentId(IMBUE_ENCHANTMENT_SLOT);
+            w.imbue_remaining = Ms{ w.imbue_enchant ? p->GetEnchantmentTimeLeft(item, IMBUE_ENCHANTMENT_SLOT) : 0u };
         };
         fill_weapon(EQUIPMENT_SLOT_MAINHAND, cu.main_hand);
         fill_weapon(EQUIPMENT_SLOT_OFFHAND, cu.off_hand);
@@ -4066,7 +4068,7 @@ std::shared_ptr<BotSnapshot const> BotSnapshotBuilder::Build(Player* p, BotAI* b
             // only happens once per snapshot build.
             if (max_dura > 0 && cur_dura < max_dura)
             {
-                total_repair += item->CalculateDurabilityRepairCost(/*discount*/ 1.0f);
+                total_repair += item->CalculateDurabilityRepairCost(p, /*discount*/ 1.0f);
                 if (dst.durability_pct < lowest_dura_pct)
                     lowest_dura_pct = dst.durability_pct;
             }
@@ -10594,6 +10596,33 @@ std::shared_ptr<BotSnapshot const> BotSnapshotBuilder::Build(Player* p, BotAI* b
         // returns Milliseconds(0) during prep / waiting. Cast to uint32
         // ms; ~50 day overflow is well past any realistic match length.
         snap->bg.in_progress_ms = uint32(bg->GetInProgressDuration().count());
+        // Arena: the nearest enemy player in the whole match, for idle:arena_seek_enemy. Stealthed and invisible players are
+        // left out (a bot must not walk straight to a hidden rogue).
+        if (bg->isArena() && bg->GetStatus() == STATUS_IN_PROGRESS)
+        {
+            float best_dsq = std::numeric_limits<float>::max();
+            for (auto const& [guid, ref] : bg->GetPlayers())
+            {
+                if (guid == p->GetGUID())
+                    continue;
+                Player* other = ObjectAccessor::FindPlayer(guid);
+                if (!other || other->GetMap() != p->GetMap() || !other->IsAlive() || other->IsGameMaster())
+                    continue;
+                if (other->GetBGTeam() == p->GetBGTeam())
+                    continue;
+                if (other->HasStealthAura() || other->HasInvisibilityAura())
+                    continue;
+                float const dsq = p->GetExactDistSq(other);
+                if (dsq < best_dsq)
+                {
+                    best_dsq = dsq;
+                    snap->bg.arena_enemy   = other->GetGUID();
+                    snap->bg.arena_enemy_x = other->GetPositionX();
+                    snap->bg.arena_enemy_y = other->GetPositionY();
+                    snap->bg.arena_enemy_z = other->GetPositionZ();
+                }
+            }
+        }
         snap->bg.score_alliance     = bg->GetTeamScore(TEAM_ALLIANCE);
         snap->bg.score_horde        = bg->GetTeamScore(TEAM_HORDE);
         // Real match clock (audit N54). TC's GetRemainingTime() exposes
